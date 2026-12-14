@@ -15,5 +15,11 @@
     "test:e2e": "npm --prefix backend run test:e2e",
     "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
     "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck"
+  },
+  "author": "Dimas Mulya",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dimasmuly/Taskflow.git"
   }
 }

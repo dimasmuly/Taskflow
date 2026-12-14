@@ -33,5 +33,7 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
-  }
+  },
+  "author": "Dimas Mulya",
+  "license": "Apache-2.0"
 }
