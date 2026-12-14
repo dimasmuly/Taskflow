@@ -41,7 +41,10 @@ export class TasksService {
     private readonly users: UsersService,
   ) {}
 
-  async list(user: AuthUser, query: ListTasksQueryDto): Promise<Paginated<TaskResponseDto>> {
+  async list(
+    user: AuthUser,
+    query: ListTasksQueryDto,
+  ): Promise<Paginated<TaskResponseDto>> {
     const qb = this.visibleTo(user);
 
     if (query.q) {
@@ -49,11 +52,15 @@ export class TasksService {
         q: `%${escapeLike(query.q)}%`,
       });
     }
-    if (query.status?.length) qb.andWhere('task.status IN (:...status)', { status: query.status });
+    if (query.status?.length)
+      qb.andWhere('task.status IN (:...status)', { status: query.status });
     if (query.priority?.length) {
-      qb.andWhere('task.priority IN (:...priority)', { priority: query.priority });
+      qb.andWhere('task.priority IN (:...priority)', {
+        priority: query.priority,
+      });
     }
-    if (query.assigneeId === 'unassigned') qb.andWhere('task.assigneeId IS NULL');
+    if (query.assigneeId === 'unassigned')
+      qb.andWhere('task.assigneeId IS NULL');
     else if (query.assigneeId) {
       qb.andWhere('task.assigneeId = :assigneeId', {
         assigneeId: query.assigneeId === 'me' ? user.id : query.assigneeId,
@@ -64,8 +71,10 @@ export class TasksService {
         creatorId: query.creatorId === 'me' ? user.id : query.creatorId,
       });
     }
-    if (query.dueFrom) qb.andWhere('task.dueDate >= :dueFrom', { dueFrom: query.dueFrom });
-    if (query.dueTo) qb.andWhere('task.dueDate <= :dueTo', { dueTo: query.dueTo });
+    if (query.dueFrom)
+      qb.andWhere('task.dueDate >= :dueFrom', { dueFrom: query.dueFrom });
+    if (query.dueTo)
+      qb.andWhere('task.dueDate <= :dueTo', { dueTo: query.dueTo });
 
     const order = query.sortOrder === 'asc' ? 'ASC' : 'DESC';
     // Only due_date is nullable: tasks without one go last in either direction.
@@ -108,7 +117,9 @@ export class TasksService {
   }
 
   async findOne(user: AuthUser, id: string): Promise<TaskResponseDto> {
-    const [presented] = await this.present(user, [await this.getVisible(user, id)]);
+    const [presented] = await this.present(user, [
+      await this.getVisible(user, id),
+    ]);
     return presented;
   }
 
@@ -128,7 +139,11 @@ export class TasksService {
     return this.findOne(user, saved.id);
   }
 
-  async update(user: AuthUser, id: string, dto: UpdateTaskDto): Promise<TaskResponseDto> {
+  async update(
+    user: AuthUser,
+    id: string,
+    dto: UpdateTaskDto,
+  ): Promise<TaskResponseDto> {
     const task = await this.getVisible(user, id);
 
     const { status, ...fields } = dto;
@@ -162,19 +177,26 @@ export class TasksService {
   async remove(user: AuthUser, id: string): Promise<void> {
     const task = await this.getVisible(user, id);
     if (!TaskAccess.canDelete(user, task)) {
-      throw new ForbiddenException('Only the creator, a manager or an admin can delete this task');
+      throw new ForbiddenException(
+        'Only the creator, a manager or an admin can delete this task',
+      );
     }
     await this.tasks.delete({ id });
   }
 
   /** Loads a task the user may see. Hidden tasks are reported as missing. */
   async getVisible(user: AuthUser, id: string): Promise<Task> {
-    const task = await this.visibleTo(user).andWhere('task.id = :id', { id }).getOne();
+    const task = await this.visibleTo(user)
+      .andWhere('task.id = :id', { id })
+      .getOne();
     if (!task) throw new NotFoundException('Task not found');
     return task;
   }
 
-  private visibleTo(user: AuthUser, withPeople = true): SelectQueryBuilder<Task> {
+  private visibleTo(
+    user: AuthUser,
+    withPeople = true,
+  ): SelectQueryBuilder<Task> {
     const qb = this.tasks.createQueryBuilder('task');
     if (withPeople) {
       qb.leftJoin('task.creator', 'creator')
@@ -183,13 +205,18 @@ export class TasksService {
         .addSelect(['assignee.id', 'assignee.name', 'assignee.email']);
     }
     if (!isElevated(user.role)) {
-      qb.where('(task.creatorId = :uid OR task.assigneeId = :uid)', { uid: user.id });
+      qb.where('(task.creatorId = :uid OR task.assigneeId = :uid)', {
+        uid: user.id,
+      });
     }
     return qb;
   }
 
   /** One grouped query for the comment counts of a whole page. */
-  private async present(user: AuthUser, tasks: Task[]): Promise<TaskResponseDto[]> {
+  private async present(
+    user: AuthUser,
+    tasks: Task[],
+  ): Promise<TaskResponseDto[]> {
     const counts = new Map<string, number>();
     if (tasks.length) {
       const rows = await this.comments

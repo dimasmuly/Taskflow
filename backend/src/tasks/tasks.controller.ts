@@ -47,7 +47,9 @@ export class TasksController {
   }
 
   @Get('summary')
-  @ApiOperation({ summary: 'Counts by status for the tasks visible to the caller' })
+  @ApiOperation({
+    summary: 'Counts by status for the tasks visible to the caller',
+  })
   @ApiOkResponse({ type: TaskSummaryDto })
   summary(@CurrentUser() user: AuthUser) {
     return this.tasks.summary(user);
@@ -55,7 +57,10 @@ export class TasksController {
 
   @Get(':id')
   @ApiOkResponse({ type: TaskResponseDto })
-  findOne(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+  findOne(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.tasks.findOne(user, id);
   }
 
@@ -66,7 +71,9 @@ export class TasksController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update fields and/or move the task along its workflow' })
+  @ApiOperation({
+    summary: 'Update fields and/or move the task along its workflow',
+  })
   @ApiOkResponse({ type: TaskResponseDto })
   update(
     @CurrentUser() user: AuthUser,
@@ -79,7 +86,10 @@ export class TasksController {
   @Delete(':id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+  remove(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.tasks.remove(user, id);
   }
 }

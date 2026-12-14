@@ -66,9 +66,15 @@ export class InitialSchema1765700000000 implements MigrationInterface {
     await queryRunner.query(
       `CREATE INDEX "idx_tasks_created_at" ON "tasks" ("created_at" DESC)`,
     );
-    await queryRunner.query(`CREATE INDEX "idx_tasks_status" ON "tasks" ("status")`);
-    await queryRunner.query(`CREATE INDEX "idx_tasks_priority" ON "tasks" ("priority")`);
-    await queryRunner.query(`CREATE INDEX "idx_tasks_due_date" ON "tasks" ("due_date")`);
+    await queryRunner.query(
+      `CREATE INDEX "idx_tasks_status" ON "tasks" ("status")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_tasks_priority" ON "tasks" ("priority")`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_tasks_due_date" ON "tasks" ("due_date")`,
+    );
     await queryRunner.query(
       `CREATE INDEX "idx_tasks_title_trgm" ON "tasks" USING gin ("title" gin_trgm_ops)`,
     );

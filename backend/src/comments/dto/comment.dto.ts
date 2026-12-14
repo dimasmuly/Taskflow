@@ -4,7 +4,10 @@ import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { UserSummaryDto } from '../../tasks/dto/task.dto.js';
 
 export class CreateCommentDto {
-  @ApiProperty({ maxLength: 5000, example: 'Looks good, merging after review.' })
+  @ApiProperty({
+    maxLength: 5000,
+    example: 'Looks good, merging after review.',
+  })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()

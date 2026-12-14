@@ -6,6 +6,11 @@ export function escapeLike(term: string): string {
 /** Turns `?status=a,b` or `?status=a&status=b` into ['a', 'b']. */
 export function toArray({ value }: { value: unknown }): string[] | undefined {
   if (value === undefined || value === null || value === '') return undefined;
-  const list = Array.isArray(value) ? value : String(value).split(',');
-  return list.map((v) => String(v).trim()).filter(Boolean);
+  const list: unknown[] = Array.isArray(value)
+    ? value
+    : String(value as string).split(',');
+  return list
+    .filter((v): v is string => typeof v === 'string')
+    .map((v) => v.trim())
+    .filter(Boolean);
 }

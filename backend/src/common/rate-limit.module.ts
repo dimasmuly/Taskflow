@@ -7,7 +7,9 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
  * before authentication. Sensitive routes tighten the budget with @Throttle.
  */
 @Module({
-  imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }])],
+  imports: [
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 300 }]),
+  ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class RateLimitModule {}

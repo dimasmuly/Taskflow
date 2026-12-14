@@ -43,7 +43,8 @@ const rand = () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-const pick = <T>(list: readonly T[]): T => list[Math.floor(rand() * list.length)];
+const pick = <T>(list: readonly T[]): T =>
+  list[Math.floor(rand() * list.length)];
 const DAY = 24 * 60 * 60 * 1000;
 const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -54,7 +55,9 @@ async function seedPostgres() {
 
   try {
     await dataSource.transaction(async (em) => {
-      await em.query('TRUNCATE TABLE "comments", "tasks", "users" RESTART IDENTITY CASCADE');
+      await em.query(
+        'TRUNCATE TABLE "comments", "tasks", "users" RESTART IDENTITY CASCADE',
+      );
 
       const passwordHash = await bcrypt.hash(SEED_PASSWORD, BCRYPT_ROUNDS);
       const users = await em.save(
@@ -71,7 +74,10 @@ async function seedPostgres() {
           const creator = i % 4 === 0 ? pick(users.slice(0, 2)) : pick(members);
           const assignee = rand() < 0.15 ? null : pick(users);
           const createdAt = new Date(now - Math.floor(rand() * 30) * DAY);
-          const due = rand() < 0.2 ? null : new Date(now + Math.floor(rand() * 40 - 10) * DAY);
+          const due =
+            rand() < 0.2
+              ? null
+              : new Date(now + Math.floor(rand() * 40 - 10) * DAY);
           return em.create(Task, {
             title,
             description: pick(DESCRIPTIONS),
@@ -92,10 +98,15 @@ async function seedPostgres() {
         for (let c = 0; c < count; c++) {
           const author = pick(
             users.filter(
-              (u) => u.id === task.creatorId || u.id === task.assigneeId || u.role !== 'member',
+              (u) =>
+                u.id === task.creatorId ||
+                u.id === task.assigneeId ||
+                u.role !== 'member',
             ),
           );
-          const createdAt = new Date(task.createdAt.getTime() + (c + 1) * 3 * 60 * 60 * 1000);
+          const createdAt = new Date(
+            task.createdAt.getTime() + (c + 1) * 3 * 60 * 60 * 1000,
+          );
           comments.push(
             em.create(Comment, {
               taskId: task.id,
@@ -143,8 +154,16 @@ async function seedMongo(users: User[]) {
         const name =
           i === 0
             ? 'page_view'
-            : pick(['page_view', 'page_view', 'task_viewed', 'task_created', 'task_status_changed',
-                'comment_added', 'search_performed', 'filter_changed']);
+            : pick([
+                'page_view',
+                'page_view',
+                'task_viewed',
+                'task_created',
+                'task_status_changed',
+                'comment_added',
+                'search_performed',
+                'filter_changed',
+              ]);
         events.push({
           eventId: randomUUID(),
           name,
@@ -153,7 +172,10 @@ async function seedMongo(users: User[]) {
           sessionId,
           path,
           referrer: null,
-          properties: name === 'search_performed' ? { query: pick(['bug', 'docs', 'api', 'design']) } : {},
+          properties:
+            name === 'search_performed'
+              ? { query: pick(['bug', 'docs', 'api', 'design']) }
+              : {},
           userAgent: 'seed-script',
           occurredAt: new Date(Math.min(at, now)),
           receivedAt: new Date(Math.min(at, now)),

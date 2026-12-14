@@ -77,4 +77,10 @@ export const COMMENTS = [
 export const STATUSES = Object.values(TaskStatus);
 export const PRIORITIES = Object.values(TaskPriority);
 
-export const EVENT_PATHS = ['/tasks', '/tasks/new', '/dashboard', '/admin/events', '/login'];
+export const EVENT_PATHS = [
+  '/tasks',
+  '/tasks/new',
+  '/dashboard',
+  '/admin/events',
+  '/login',
+];

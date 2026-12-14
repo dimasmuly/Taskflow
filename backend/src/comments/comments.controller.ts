@@ -21,7 +21,11 @@ import type { AuthUser } from '../common/auth-user.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { PaginationQueryDto } from '../common/dto/pagination.dto.js';
 import { CommentsService } from './comments.service.js';
-import { CommentResponseDto, CreateCommentDto, UpdateCommentDto } from './dto/comment.dto.js';
+import {
+  CommentResponseDto,
+  CreateCommentDto,
+  UpdateCommentDto,
+} from './dto/comment.dto.js';
 
 @ApiTags('comments')
 @ApiBearerAuth()
@@ -62,7 +66,10 @@ export class CommentsController {
   @Delete('comments/:id')
   @HttpCode(204)
   @ApiNoContentResponse()
-  remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+  remove(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     return this.comments.remove(user, id);
   }
 }

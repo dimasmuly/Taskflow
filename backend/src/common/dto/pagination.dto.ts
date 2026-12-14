@@ -38,6 +38,11 @@ export function paginate<T>(
 ): Paginated<T> {
   return {
     data,
-    meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
   };
 }

@@ -32,8 +32,12 @@ export class AuthService {
 
   async login(dto: LoginDto): Promise<AuthResponseDto> {
     const user = await this.users.findByEmailWithPassword(dto.email);
-    const valid = await bcrypt.compare(dto.password, user?.passwordHash ?? DUMMY_HASH);
-    if (!user || !valid) throw new UnauthorizedException('Invalid email or password');
+    const valid = await bcrypt.compare(
+      dto.password,
+      user?.passwordHash ?? DUMMY_HASH,
+    );
+    if (!user || !valid)
+      throw new UnauthorizedException('Invalid email or password');
     return this.issue(user);
   }
 

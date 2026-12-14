@@ -9,7 +9,11 @@ import { Repository } from 'typeorm';
 import type { AuthUser } from '../common/auth-user.js';
 import { paginate, type Paginated } from '../common/dto/pagination.dto.js';
 import { escapeLike } from '../common/utils.js';
-import { type ListUsersQueryDto, toUserResponse, type UserResponseDto } from './dto/user.dto.js';
+import {
+  type ListUsersQueryDto,
+  toUserResponse,
+  type UserResponseDto,
+} from './dto/user.dto.js';
 import { Role } from './role.enum.js';
 import { User } from './user.entity.js';
 
@@ -17,7 +21,9 @@ const PG_UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectRepository(User) private readonly repo: Repository<User>) {}
+  constructor(
+    @InjectRepository(User) private readonly repo: Repository<User>,
+  ) {}
 
   async findAuthUser(id: string): Promise<AuthUser | null> {
     return this.repo.findOne({
@@ -52,7 +58,9 @@ export class UsersService {
       );
     } catch (err) {
       if ((err as { code?: string }).code === PG_UNIQUE_VIOLATION) {
-        throw new ConflictException('An account with this email already exists');
+        throw new ConflictException(
+          'An account with this email already exists',
+        );
       }
       throw err;
     }
@@ -74,7 +82,11 @@ export class UsersService {
     return paginate(rows.map(toUserResponse), total, query);
   }
 
-  async updateRole(actor: AuthUser, id: string, role: Role): Promise<UserResponseDto> {
+  async updateRole(
+    actor: AuthUser,
+    id: string,
+    role: Role,
+  ): Promise<UserResponseDto> {
     if (actor.id === id && role !== Role.ADMIN) {
       // Prevents the last admin from locking everyone out by accident.
       throw new BadRequestException('Admins cannot change their own role');

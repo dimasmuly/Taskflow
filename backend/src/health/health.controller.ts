@@ -25,11 +25,18 @@ export class HealthController {
         .query('SELECT 1')
         .then(() => 'up')
         .catch(() => 'down'),
-      (this.mongo.db?.admin().ping() ?? Promise.reject(new Error('not connected')))
+      (
+        this.mongo.db?.admin().ping() ??
+        Promise.reject(new Error('not connected'))
+      )
         .then(() => 'up')
         .catch(() => 'down'),
     ]);
-    const body = { status: postgres === 'up' && mongo === 'up' ? 'ok' : 'error', postgres, mongo };
+    const body = {
+      status: postgres === 'up' && mongo === 'up' ? 'ok' : 'error',
+      postgres,
+      mongo,
+    };
     if (body.status !== 'ok') throw new ServiceUnavailableException(body);
     return body;
   }

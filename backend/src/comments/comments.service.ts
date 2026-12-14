@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { AuthUser } from '../common/auth-user.js';
@@ -44,7 +48,11 @@ export class CommentsService {
     );
   }
 
-  async create(user: AuthUser, taskId: string, body: string): Promise<CommentResponseDto> {
+  async create(
+    user: AuthUser,
+    taskId: string,
+    body: string,
+  ): Promise<CommentResponseDto> {
     await this.tasks.getVisible(user, taskId);
     const saved = await this.repo.save(
       this.repo.create({ taskId, authorId: user.id, body }),
@@ -52,7 +60,11 @@ export class CommentsService {
     return this.present(user, await this.load(saved.id));
   }
 
-  async update(user: AuthUser, id: string, body: string): Promise<CommentResponseDto> {
+  async update(
+    user: AuthUser,
+    id: string,
+    body: string,
+  ): Promise<CommentResponseDto> {
     const comment = await this.getVisible(user, id);
     if (comment.authorId !== user.id) {
       throw new ForbiddenException('Only the author can edit a comment');
@@ -64,7 +76,9 @@ export class CommentsService {
   async remove(user: AuthUser, id: string): Promise<void> {
     const comment = await this.getVisible(user, id);
     if (comment.authorId !== user.id && !isElevated(user.role)) {
-      throw new ForbiddenException('Only the author, a manager or an admin can delete a comment');
+      throw new ForbiddenException(
+        'Only the author, a manager or an admin can delete a comment',
+      );
     }
     await this.repo.delete({ id });
   }

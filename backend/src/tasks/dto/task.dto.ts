@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsArray,
   IsDateString,
@@ -79,7 +79,8 @@ export class UpdateTaskDto {
 
   @ApiPropertyOptional({
     enum: TaskStatus,
-    description: 'Must follow the workflow: todo → in_progress → in_review → done',
+    description:
+      'Must follow the workflow: todo → in_progress → in_review → done',
   })
   @IsOptional()
   @IsEnum(TaskStatus)
@@ -152,12 +153,18 @@ export class ListTasksQueryDto extends PaginationQueryDto {
   @IsUUID()
   creatorId?: string;
 
-  @ApiPropertyOptional({ example: '2026-01-01', description: 'Due on or after' })
+  @ApiPropertyOptional({
+    example: '2026-01-01',
+    description: 'Due on or after',
+  })
   @IsOptional()
   @Matches(DATE_ONLY)
   dueFrom?: string;
 
-  @ApiPropertyOptional({ example: '2026-12-31', description: 'Due on or before' })
+  @ApiPropertyOptional({
+    example: '2026-12-31',
+    description: 'Due on or before',
+  })
   @IsOptional()
   @Matches(DATE_ONLY)
   dueTo?: string;
@@ -180,10 +187,16 @@ export class UserSummaryDto {
 }
 
 export class TaskPermissionsDto {
-  @ApiProperty({ description: 'May edit title, description, priority, due date, assignee' })
+  @ApiProperty({
+    description: 'May edit title, description, priority, due date, assignee',
+  })
   canEdit: boolean;
   @ApiProperty() canDelete: boolean;
-  @ApiProperty({ enum: TaskStatus, isArray: true, description: 'Statuses this user may move the task to' })
+  @ApiProperty({
+    enum: TaskStatus,
+    isArray: true,
+    description: 'Statuses this user may move the task to',
+  })
   allowedStatuses: TaskStatus[];
 }
 
@@ -193,9 +206,11 @@ export class TaskResponseDto {
   @ApiProperty() description: string;
   @ApiProperty({ enum: TaskStatus }) status: TaskStatus;
   @ApiProperty({ enum: TaskPriority }) priority: TaskPriority;
-  @ApiProperty({ nullable: true, type: String, example: '2026-12-31' }) dueDate: string | null;
+  @ApiProperty({ nullable: true, type: String, example: '2026-12-31' })
+  dueDate: string | null;
   @ApiProperty({ type: UserSummaryDto }) creator: UserSummaryDto;
-  @ApiProperty({ type: UserSummaryDto, nullable: true }) assignee: UserSummaryDto | null;
+  @ApiProperty({ type: UserSummaryDto, nullable: true })
+  assignee: UserSummaryDto | null;
   @ApiProperty() commentCount: number;
   @ApiProperty({ type: TaskPermissionsDto }) permissions: TaskPermissionsDto;
   @ApiProperty() createdAt: Date;
@@ -209,4 +224,3 @@ export class TaskSummaryDto {
   @ApiProperty({ description: 'Open tasks whose due date has passed' })
   overdue: number;
 }
-

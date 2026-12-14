@@ -28,21 +28,30 @@ function MaxJsonSize(bytes: number, options?: ValidationOptions) {
       name: 'maxJsonSize',
       target: object.constructor,
       propertyName,
-      options: { message: `${propertyName} must be at most ${bytes} bytes of JSON`, ...options },
+      options: {
+        message: `${propertyName} must be at most ${bytes} bytes of JSON`,
+        ...options,
+      },
       validator: {
         validate: (value: unknown) =>
-          value === undefined || Buffer.byteLength(JSON.stringify(value)) <= bytes,
+          value === undefined ||
+          Buffer.byteLength(JSON.stringify(value)) <= bytes,
       },
     });
 }
 
 export class TrackEventDto {
-  @ApiProperty({ format: 'uuid', description: 'Client-generated, used to drop duplicates' })
+  @ApiProperty({
+    format: 'uuid',
+    description: 'Client-generated, used to drop duplicates',
+  })
   @IsUUID()
   eventId: string;
 
   @ApiProperty({ example: 'task_created', pattern: EVENT_NAME_PATTERN.source })
-  @Matches(EVENT_NAME_PATTERN, { message: 'name must be snake_case, 2-64 characters' })
+  @Matches(EVENT_NAME_PATTERN, {
+    message: 'name must be snake_case, 2-64 characters',
+  })
   name: string;
 
   @ApiProperty({ example: '2026-12-14T10:00:00.000Z' })
@@ -90,7 +99,9 @@ export class TrackEventsDto {
 
 export class TrackEventsResponseDto {
   @ApiProperty({ description: 'Newly stored events' }) accepted: number;
-  @ApiProperty({ description: 'Already stored (retried) events that were ignored' })
+  @ApiProperty({
+    description: 'Already stored (retried) events that were ignored',
+  })
   duplicates: number;
 }
 
@@ -98,22 +109,41 @@ const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
 export class EventRangeQueryDto {
-  @ApiPropertyOptional({ description: 'ISO date-time, inclusive. Default: 7 days ago' })
+  @ApiPropertyOptional({
+    description: 'ISO date-time, inclusive. Default: 7 days ago',
+  })
   @IsOptional()
   @IsISO8601()
   from?: string;
 
-  @ApiPropertyOptional({ description: 'ISO date-time, exclusive. Default: now' })
+  @ApiPropertyOptional({
+    description: 'ISO date-time, exclusive. Default: now',
+  })
   @IsOptional()
   @IsISO8601()
   to?: string;
 }
 
 export class ListEventsQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(64) name?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(64)
+  name?: string;
   @ApiPropertyOptional() @IsOptional() @IsUUID() userId?: string;
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(64) sessionId?: string;
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(64) anonymousId?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(64)
+  sessionId?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(64)
+  anonymousId?: string;
   @ApiPropertyOptional() @IsOptional() @IsISO8601() from?: string;
   @ApiPropertyOptional() @IsOptional() @IsISO8601() to?: string;
 }

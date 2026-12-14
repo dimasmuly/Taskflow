@@ -22,10 +22,20 @@ export class Task {
   @Column({ type: 'text', default: '' })
   description: string;
 
-  @Column({ type: 'enum', enum: TaskStatus, enumName: 'task_status', default: TaskStatus.TODO })
+  @Column({
+    type: 'enum',
+    enum: TaskStatus,
+    enumName: 'task_status',
+    default: TaskStatus.TODO,
+  })
   status: TaskStatus;
 
-  @Column({ type: 'enum', enum: TaskPriority, enumName: 'task_priority', default: TaskPriority.MEDIUM })
+  @Column({
+    type: 'enum',
+    enum: TaskPriority,
+    enumName: 'task_priority',
+    default: TaskPriority.MEDIUM,
+  })
   priority: TaskPriority;
 
   /** Calendar date (YYYY-MM-DD), no time zone ambiguity. */

@@ -33,10 +33,14 @@ export interface EventStats {
 @Injectable()
 export class EventsService {
   constructor(
-    @InjectModel(TrackedEvent.name) private readonly events: Model<TrackedEvent>,
+    @InjectModel(TrackedEvent.name)
+    private readonly events: Model<TrackedEvent>,
   ) {}
 
-  async ingest(batch: TrackEventDto[], ctx: IngestContext): Promise<TrackEventsResponseDto> {
+  async ingest(
+    batch: TrackEventDto[],
+    ctx: IngestContext,
+  ): Promise<TrackEventsResponseDto> {
     const receivedAt = new Date();
     const docs = batch.map((e) => {
       const occurredAt = new Date(e.occurredAt);
@@ -60,7 +64,10 @@ export class EventsService {
 
     try {
       // Unordered: one duplicate does not stop the rest of the batch.
-      const inserted = await this.events.insertMany(docs, { ordered: false, rawResult: true });
+      const inserted = await this.events.insertMany(docs, {
+        ordered: false,
+        rawResult: true,
+      });
       return { accepted: inserted.insertedCount, duplicates: 0 };
     } catch (err) {
       const e = err as {
@@ -107,7 +114,9 @@ export class EventsService {
 
   async stats(query: EventRangeQueryDto): Promise<EventStats> {
     const to = query.to ? new Date(query.to) : new Date();
-    const from = query.from ? new Date(query.from) : new Date(to.getTime() - 7 * DAY_MS);
+    const from = query.from
+      ? new Date(query.from)
+      : new Date(to.getTime() - 7 * DAY_MS);
     if (from >= to) throw new BadRequestException('"from" must be before "to"');
 
     // One round trip; every facet reuses the indexed range match.
@@ -137,7 +146,10 @@ export class EventsService {
                   sessions: { $size: '$sessions' },
                   users: {
                     $size: {
-                      $filter: { input: '$users', cond: { $ne: ['$$this', null] } },
+                      $filter: {
+                        input: '$users',
+                        cond: { $ne: ['$$this', null] },
+                      },
                     },
                   },
                 },
@@ -151,7 +163,9 @@ export class EventsService {
             byDay: [
               {
                 $group: {
-                  _id: { $dateToString: { format: '%Y-%m-%d', date: '$occurredAt' } },
+                  _id: {
+                    $dateToString: { format: '%Y-%m-%d', date: '$occurredAt' },
+                  },
                   count: { $sum: 1 },
                 },
               },

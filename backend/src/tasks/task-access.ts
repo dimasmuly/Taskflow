@@ -2,7 +2,11 @@ import type { AuthUser } from '../common/auth-user.js';
 import { isElevated } from '../users/role.enum.js';
 import { checkStatusTransition, TaskStatus } from './task.enums.js';
 
-type TaskRef = { creatorId: string; assigneeId: string | null; status: TaskStatus };
+type TaskRef = {
+  creatorId: string;
+  assigneeId: string | null;
+  status: TaskStatus;
+};
 
 /**
  * Task access rules, in one place so the service, the API response and the
@@ -16,7 +20,7 @@ type TaskRef = { creatorId: string; assigneeId: string | null; status: TaskStatu
  * | delete                         | creator                   | any task        |
  */
 export const TaskAccess = {
-  canView(user: AuthUser, task: TaskRef): boolean {
+  canView: (user: AuthUser, task: TaskRef): boolean => {
     return (
       isElevated(user.role) ||
       task.creatorId === user.id ||
@@ -24,15 +28,15 @@ export const TaskAccess = {
     );
   },
 
-  canEdit(user: AuthUser, task: TaskRef): boolean {
+  canEdit: (user: AuthUser, task: TaskRef): boolean => {
     return isElevated(user.role) || task.creatorId === user.id;
   },
 
-  canDelete(user: AuthUser, task: TaskRef): boolean {
+  canDelete: (user: AuthUser, task: TaskRef): boolean => {
     return isElevated(user.role) || task.creatorId === user.id;
   },
 
-  allowedStatuses(user: AuthUser, task: TaskRef): TaskStatus[] {
+  allowedStatuses: (user: AuthUser, task: TaskRef): TaskStatus[] => {
     if (!TaskAccess.canView(user, task)) return [];
     return Object.values(TaskStatus).filter(
       (to) =>

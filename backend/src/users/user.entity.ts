@@ -22,10 +22,20 @@ export class User {
   name: string;
 
   /** Never selected unless explicitly requested (login only). */
-  @Column({ name: 'password_hash', type: 'varchar', length: 255, select: false })
+  @Column({
+    name: 'password_hash',
+    type: 'varchar',
+    length: 255,
+    select: false,
+  })
   passwordHash: string;
 
-  @Column({ type: 'enum', enum: Role, enumName: 'user_role', default: Role.MEMBER })
+  @Column({
+    type: 'enum',
+    enum: Role,
+    enumName: 'user_role',
+    default: Role.MEMBER,
+  })
   role: Role;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

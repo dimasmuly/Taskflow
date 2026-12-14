@@ -15,6 +15,9 @@ async function bootstrap() {
 
   const port = app.get(ConfigService).get<number>('PORT', 4000);
   await app.listen(port);
-  Logger.log(`API on http://localhost:${port}/api  ·  docs on /api/docs`, 'Bootstrap');
+  Logger.log(
+    `API on http://localhost:${port}/api  ·  docs on /api/docs`,
+    'Bootstrap',
+  );
 }
 await bootstrap();
