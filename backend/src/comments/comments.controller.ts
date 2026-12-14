@@ -15,6 +15,7 @@ import {
   ApiCookieAuth,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import type { AuthUser } from '../common/auth-user.js';
@@ -35,6 +36,7 @@ export class CommentsController {
   constructor(private readonly comments: CommentsService) {}
 
   @Get('tasks/:taskId/comments')
+  @ApiOperation({ summary: "List a task's comments, oldest first" })
   list(
     @CurrentUser() user: AuthUser,
     @Param('taskId', ParseUUIDPipe) taskId: string,
@@ -44,6 +46,7 @@ export class CommentsController {
   }
 
   @Post('tasks/:taskId/comments')
+  @ApiOperation({ summary: 'Comment on a task you can see' })
   @ApiOkResponse({ type: CommentResponseDto })
   create(
     @CurrentUser() user: AuthUser,
@@ -54,6 +57,7 @@ export class CommentsController {
   }
 
   @Patch('comments/:id')
+  @ApiOperation({ summary: 'Edit your own comment' })
   @ApiOkResponse({ type: CommentResponseDto })
   update(
     @CurrentUser() user: AuthUser,
@@ -64,6 +68,7 @@ export class CommentsController {
   }
 
   @Delete('comments/:id')
+  @ApiOperation({ summary: 'Delete a comment (author, manager or admin)' })
   @HttpCode(204)
   @ApiNoContentResponse()
   remove(

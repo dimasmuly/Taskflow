@@ -56,6 +56,7 @@ export class TasksController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get one task (404 if it does not exist or is not visible)' })
   @ApiOkResponse({ type: TaskResponseDto })
   findOne(
     @CurrentUser() user: AuthUser,
@@ -65,6 +66,7 @@ export class TasksController {
   }
 
   @Post()
+  @ApiOperation({ summary: 'Create a task; the caller becomes its creator' })
   @ApiOkResponse({ type: TaskResponseDto })
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateTaskDto) {
     return this.tasks.create(user, dto);
@@ -85,6 +87,7 @@ export class TasksController {
 
   @Delete(':id')
   @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a task and its comments (creator, manager or admin)' })
   @ApiNoContentResponse()
   remove(
     @CurrentUser() user: AuthUser,

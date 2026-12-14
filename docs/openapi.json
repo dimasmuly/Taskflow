@@ -1,0 +1,1445 @@
+{
+    "openapi": "3.0.0",
+    "paths": {
+        "/api/auth/register": {
+            "post": {
+                "operationId": "AuthController_register",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Create a member account and sign in",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/auth/login": {
+            "post": {
+                "operationId": "AuthController_login",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Sign in with email and password",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "operationId": "AuthController_logout",
+                "parameters": [],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                },
+                "summary": "Clear the session cookie",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/auth/me": {
+            "get": {
+                "operationId": "AuthController_me",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "The signed-in user",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/api/users": {
+            "get": {
+                "operationId": "UsersController_list",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "default": 1,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "required": false,
+                        "in": "query",
+                        "description": "Matches name or email",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "admin",
+                                "manager",
+                                "member"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List users (used by the assignee picker)",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/api/users/{id}/role": {
+            "patch": {
+                "operationId": "UsersController_updateRole",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateRoleDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Change a user's role (admin only)",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/api/tasks": {
+            "get": {
+                "description": "Members see tasks they created or are assigned to; managers and admins see all. Supports search, filters, sorting and pagination.",
+                "operationId": "TasksController_list",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "default": 1,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "required": false,
+                        "in": "query",
+                        "description": "Searches title and description",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "required": false,
+                        "in": "query",
+                        "description": "Comma-separated or repeated",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "todo",
+                                    "in_progress",
+                                    "in_review",
+                                    "done"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "name": "priority",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "low",
+                                    "medium",
+                                    "high",
+                                    "urgent"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "name": "assigneeId",
+                        "required": false,
+                        "in": "query",
+                        "description": "A user id, \"me\" or \"unassigned\"",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "creatorId",
+                        "required": false,
+                        "in": "query",
+                        "description": "A user id or \"me\"",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "dueFrom",
+                        "required": false,
+                        "in": "query",
+                        "description": "Due on or after",
+                        "schema": {
+                            "example": "2026-01-01",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "dueTo",
+                        "required": false,
+                        "in": "query",
+                        "description": "Due on or before",
+                        "schema": {
+                            "example": "2026-12-31",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sortBy",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "default": "createdAt",
+                            "type": "string",
+                            "enum": [
+                                "createdAt",
+                                "updatedAt",
+                                "dueDate",
+                                "priority",
+                                "status",
+                                "title"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sortOrder",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "default": "desc",
+                            "type": "string",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List tasks visible to the caller",
+                "tags": [
+                    "tasks"
+                ]
+            },
+            "post": {
+                "operationId": "TasksController_create",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateTaskDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Create a task; the caller becomes its creator",
+                "tags": [
+                    "tasks"
+                ]
+            }
+        },
+        "/api/tasks/summary": {
+            "get": {
+                "operationId": "TasksController_summary",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskSummaryDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Counts by status for the tasks visible to the caller",
+                "tags": [
+                    "tasks"
+                ]
+            }
+        },
+        "/api/tasks/{id}": {
+            "get": {
+                "operationId": "TasksController_findOne",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Get one task (404 if it does not exist or is not visible)",
+                "tags": [
+                    "tasks"
+                ]
+            },
+            "patch": {
+                "operationId": "TasksController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateTaskDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update fields and/or move the task along its workflow",
+                "tags": [
+                    "tasks"
+                ]
+            },
+            "delete": {
+                "operationId": "TasksController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Delete a task and its comments (creator, manager or admin)",
+                "tags": [
+                    "tasks"
+                ]
+            }
+        },
+        "/api/tasks/{taskId}/comments": {
+            "get": {
+                "operationId": "CommentsController_list",
+                "parameters": [
+                    {
+                        "name": "taskId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "default": 1,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "List a task's comments, oldest first",
+                "tags": [
+                    "comments"
+                ]
+            },
+            "post": {
+                "operationId": "CommentsController_create",
+                "parameters": [
+                    {
+                        "name": "taskId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateCommentDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommentResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Comment on a task you can see",
+                "tags": [
+                    "comments"
+                ]
+            }
+        },
+        "/api/comments/{id}": {
+            "patch": {
+                "operationId": "CommentsController_update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCommentDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CommentResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Edit your own comment",
+                "tags": [
+                    "comments"
+                ]
+            },
+            "delete": {
+                "operationId": "CommentsController_remove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Delete a comment (author, manager or admin)",
+                "tags": [
+                    "comments"
+                ]
+            }
+        },
+        "/api/events": {
+            "post": {
+                "description": "Open to anonymous visitors. When the caller is signed in, the user id is taken from the session, not the payload. Re-sending an event with the same eventId is ignored.",
+                "operationId": "EventsController_track",
+                "parameters": [
+                    {
+                        "name": "user-agent",
+                        "required": true,
+                        "in": "header",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TrackEventsDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrackEventsResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Collect a batch of website events",
+                "tags": [
+                    "events"
+                ]
+            },
+            "get": {
+                "operationId": "EventsController_list",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "default": 1,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "userId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sessionId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "anonymousId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Browse raw events, newest first (admin)",
+                "tags": [
+                    "events"
+                ]
+            }
+        },
+        "/api/events/stats": {
+            "get": {
+                "operationId": "EventsController_stats",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "required": false,
+                        "in": "query",
+                        "description": "ISO date-time, inclusive. Default: 7 days ago",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "required": false,
+                        "in": "query",
+                        "description": "ISO date-time, exclusive. Default: now",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "security": [
+                    {
+                        "cookie": []
+                    },
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Aggregated counts for a time range (admin)",
+                "tags": [
+                    "events"
+                ]
+            }
+        },
+        "/api/health": {
+            "get": {
+                "operationId": "HealthController_check",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": ""
+                    }
+                },
+                "summary": "Liveness of the API and both databases",
+                "tags": [
+                    "health"
+                ]
+            }
+        }
+    },
+    "info": {
+        "title": "TaskFlow API",
+        "description": "Task management API: authentication, role-based access, tasks, comments and website event tracking.",
+        "version": "1.0",
+        "contact": {}
+    },
+    "tags": [],
+    "servers": [],
+    "components": {
+        "securitySchemes": {
+            "bearer": {
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "type": "http"
+            },
+            "cookie": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "access_token"
+            }
+        },
+        "schemas": {
+            "RegisterDto": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "example": "jane@example.com"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Jane Doe"
+                    },
+                    "password": {
+                        "type": "string",
+                        "example": "Password123!",
+                        "description": "At least 8 characters, with a letter and a number"
+                    }
+                },
+                "required": [
+                    "email",
+                    "name",
+                    "password"
+                ]
+            },
+            "UserResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "admin",
+                            "manager",
+                            "member"
+                        ]
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "email",
+                    "name",
+                    "role",
+                    "createdAt"
+                ]
+            },
+            "AuthResponseDto": {
+                "type": "object",
+                "properties": {
+                    "user": {
+                        "$ref": "#/components/schemas/UserResponseDto"
+                    },
+                    "accessToken": {
+                        "type": "string",
+                        "description": "Also set as an httpOnly cookie. Returned for API clients that prefer the Authorization header."
+                    }
+                },
+                "required": [
+                    "user",
+                    "accessToken"
+                ]
+            },
+            "LoginDto": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "example": "admin@taskflow.dev"
+                    },
+                    "password": {
+                        "type": "string",
+                        "example": "Password123!"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "UpdateRoleDto": {
+                "type": "object",
+                "properties": {
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "admin",
+                            "manager",
+                            "member"
+                        ]
+                    }
+                },
+                "required": [
+                    "role"
+                ]
+            },
+            "TaskSummaryDto": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "number"
+                    },
+                    "byStatus": {
+                        "type": "object",
+                        "example": {
+                            "todo": 3,
+                            "in_progress": 2,
+                            "in_review": 1,
+                            "done": 4
+                        }
+                    },
+                    "overdue": {
+                        "type": "number",
+                        "description": "Open tasks whose due date has passed"
+                    }
+                },
+                "required": [
+                    "total",
+                    "byStatus",
+                    "overdue"
+                ]
+            },
+            "UserSummaryDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "email"
+                ]
+            },
+            "TaskPermissionsDto": {
+                "type": "object",
+                "properties": {
+                    "canEdit": {
+                        "type": "boolean",
+                        "description": "May edit title, description, priority, due date, assignee"
+                    },
+                    "canDelete": {
+                        "type": "boolean"
+                    },
+                    "allowedStatuses": {
+                        "type": "array",
+                        "description": "Statuses this user may move the task to",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "todo",
+                                "in_progress",
+                                "in_review",
+                                "done"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "canEdit",
+                    "canDelete",
+                    "allowedStatuses"
+                ]
+            },
+            "TaskResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "todo",
+                            "in_progress",
+                            "in_review",
+                            "done"
+                        ]
+                    },
+                    "priority": {
+                        "type": "string",
+                        "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "urgent"
+                        ]
+                    },
+                    "dueDate": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "2026-12-31"
+                    },
+                    "creator": {
+                        "$ref": "#/components/schemas/UserSummaryDto"
+                    },
+                    "assignee": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/UserSummaryDto"
+                            }
+                        ]
+                    },
+                    "commentCount": {
+                        "type": "number"
+                    },
+                    "permissions": {
+                        "$ref": "#/components/schemas/TaskPermissionsDto"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "status",
+                    "priority",
+                    "dueDate",
+                    "creator",
+                    "assignee",
+                    "commentCount",
+                    "permissions",
+                    "createdAt",
+                    "updatedAt"
+                ]
+            },
+            "CreateTaskDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "example": "Prepare sprint demo"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 10000
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "todo",
+                            "in_progress"
+                        ]
+                    },
+                    "priority": {
+                        "type": "string",
+                        "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "urgent"
+                        ]
+                    },
+                    "dueDate": {
+                        "type": "object",
+                        "example": "2026-12-31",
+                        "nullable": true
+                    },
+                    "assigneeId": {
+                        "type": "object",
+                        "format": "uuid",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "title"
+                ]
+            },
+            "UpdateTaskDto": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 10000
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "todo",
+                            "in_progress",
+                            "in_review",
+                            "done"
+                        ],
+                        "description": "Must follow the workflow: todo \u2192 in_progress \u2192 in_review \u2192 done"
+                    },
+                    "priority": {
+                        "type": "string",
+                        "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "urgent"
+                        ]
+                    },
+                    "dueDate": {
+                        "type": "object",
+                        "example": "2026-12-31",
+                        "nullable": true
+                    },
+                    "assigneeId": {
+                        "type": "object",
+                        "format": "uuid",
+                        "nullable": true
+                    }
+                }
+            },
+            "CreateCommentDto": {
+                "type": "object",
+                "properties": {
+                    "body": {
+                        "type": "string",
+                        "maxLength": 5000,
+                        "example": "Looks good, merging after review."
+                    }
+                },
+                "required": [
+                    "body"
+                ]
+            },
+            "CommentResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "taskId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "author": {
+                        "$ref": "#/components/schemas/UserSummaryDto"
+                    },
+                    "canEdit": {
+                        "type": "boolean"
+                    },
+                    "canDelete": {
+                        "type": "boolean"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "updatedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "taskId",
+                    "body",
+                    "author",
+                    "canEdit",
+                    "canDelete",
+                    "createdAt",
+                    "updatedAt"
+                ]
+            },
+            "UpdateCommentDto": {
+                "type": "object",
+                "properties": {
+                    "body": {
+                        "type": "string",
+                        "maxLength": 5000,
+                        "example": "Looks good, merging after review."
+                    }
+                },
+                "required": [
+                    "body"
+                ]
+            },
+            "TrackEventDto": {
+                "type": "object",
+                "properties": {
+                    "eventId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Client-generated, used to drop duplicates"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "task_created",
+                        "pattern": "^[a-z][a-z0-9_]{1,63}$"
+                    },
+                    "occurredAt": {
+                        "type": "string",
+                        "example": "2026-12-14T10:00:00.000Z"
+                    },
+                    "anonymousId": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "sessionId": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "path": {
+                        "type": "string",
+                        "example": "/tasks"
+                    },
+                    "referrer": {
+                        "type": "string"
+                    },
+                    "properties": {
+                        "type": "object",
+                        "example": {
+                            "taskId": "\u2026",
+                            "priority": "high"
+                        }
+                    }
+                },
+                "required": [
+                    "eventId",
+                    "name",
+                    "occurredAt",
+                    "anonymousId",
+                    "sessionId"
+                ]
+            },
+            "TrackEventsDto": {
+                "type": "object",
+                "properties": {
+                    "events": {
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TrackEventDto"
+                        }
+                    }
+                },
+                "required": [
+                    "events"
+                ]
+            },
+            "TrackEventsResponseDto": {
+                "type": "object",
+                "properties": {
+                    "accepted": {
+                        "type": "number",
+                        "description": "Newly stored events"
+                    },
+                    "duplicates": {
+                        "type": "number",
+                        "description": "Already stored (retried) events that were ignored"
+                    }
+                },
+                "required": [
+                    "accepted",
+                    "duplicates"
+                ]
+            }
+        }
+    }
+}
